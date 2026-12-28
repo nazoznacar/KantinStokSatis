@@ -32,7 +32,7 @@ namespace KantinStokSatis
             do
             {
                 MenuGoster();
-                int secim = GuvenliTamSayiAl("Seçiminiz (0-6): ", 0, 6);
+                int secim = GuvenliTamSayiAl("Seçiminiz (0-7): ", 0, 7);
                 Console.WriteLine();
 
                 // switch-case ile modül yönlendirmesi
@@ -55,6 +55,9 @@ namespace KantinStokSatis
                         break;
                     case 6:
                         FinansalRaporGoster();
+                        break;
+                    case 7:
+                        StokYonetimMenuGoster();
                         break;
                     case 0:
                         devam = false;
@@ -105,6 +108,7 @@ namespace KantinStokSatis
             Console.WriteLine("  4. Kritik Stok Uyarısı Raporu (< 5)");
             Console.WriteLine("  5. Satış Geçmişi Listele");
             Console.WriteLine("  6. Finansal Rapor (Özyinelemeli Ciro ve Envanter)");
+            Console.WriteLine("  7. Stok / Ürün Yönetimi (CRUD)");
             Console.WriteLine("  0. Çıkış");
             Console.WriteLine("============================================================");
             Console.WriteLine($"  Kayıtlı Ürün: {urunSayisi} | Yapılan Satış: {satisSayisi} | KDV: %{KDV_ORANI * 100:0}");
