@@ -50,19 +50,12 @@ namespace KantinStokSatis
                 return;
             }
 
-            string kod = BosOlmayanMetinAl("Ürün kodu: ").Trim().ToUpperInvariant();
-            if (UrunIndeksBul(kod) != -1)
-            {
-                Console.WriteLine($"'{kod}' kodu zaten kayıtlı. Ürün eklenmedi.");
-                return;
-            }
-
             string ad = BosOlmayanMetinAl("Ürün adı: ").Trim();
             decimal fiyat = PozitifFiyatAl("Birim fiyat (TL): ");
             int stok = GuvenliTamSayiAl("Başlangıç stok adedi: ", 0, int.MaxValue);
 
-            UrunKaydet(kod, ad, fiyat, stok);
-            Console.WriteLine($"'{ad}' ürünü {stok} adet stok ile eklendi.");
+            UrunKaydet(ad, fiyat, stok);
+            Console.WriteLine($"'{ad}' ürünü {urunKodlari[urunSayisi - 1]} koduyla {stok} adet stok ile eklendi.");
         }
 
         static void UrunGuncelle()
@@ -74,22 +67,8 @@ namespace KantinStokSatis
                 return;
             }
 
-            Console.WriteLine("Mevcut ürünü korumak için alanı boş bırakıp Enter'a basın.");
-            Console.Write($"Ürün kodu ({urunKodlari[indeks]}): ");
-            string yeniKod = (Console.ReadLine() ?? "").Trim().ToUpperInvariant();
-            if (yeniKod.Length > 0)
-            {
-                int ayniKodIndeksi = UrunIndeksBul(yeniKod);
-                if (ayniKodIndeksi != -1 && ayniKodIndeksi != indeks)
-                {
-                    Console.WriteLine($"'{yeniKod}' kodu başka bir üründe kayıtlı. Güncelleme yapılmadı.");
-                    return;
-                }
-            }
-            else
-            {
-                yeniKod = urunKodlari[indeks];
-            }
+            Console.WriteLine($"Ürün kodu sistem tarafından atanır ve değiştirilemez: {urunKodlari[indeks]}");
+            Console.WriteLine("Mevcut ürün bilgilerini korumak için alanı boş bırakıp Enter'a basın.");
 
             Console.Write($"Ürün adı ({urunAdlari[indeks]}): ");
             string yeniAd = (Console.ReadLine() ?? "").Trim();
@@ -101,7 +80,6 @@ namespace KantinStokSatis
             decimal yeniFiyat = OpsiyonelFiyatAl(urunFiyatlari[indeks]);
             int yeniStok = OpsiyonelStokAl(urunStoklari[indeks]);
 
-            urunKodlari[indeks] = yeniKod;
             urunAdlari[indeks] = yeniAd;
             urunFiyatlari[indeks] = yeniFiyat;
             urunStoklari[indeks] = yeniStok;

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Text;
 
 namespace KantinStokSatis
@@ -77,23 +78,37 @@ namespace KantinStokSatis
         // Başlangıç ürünlerini dizilere yükleyen metot
         static void VarsayilanUrunleriYukle()
         {
-            UrunKaydet("KNT001", "Kaşarlı Tost", 45.00m, 20);
-            UrunKaydet("KNT002", "Karışık Tost", 55.00m, 4);      // Kritik (< 5)
-            UrunKaydet("KNT003", "Ayran (200ml)", 15.00m, 30);
-            UrunKaydet("KNT004", "Su (500ml)", 10.00m, 50);
-            UrunKaydet("KNT005", "Çay", 12.50m, 3);                // Kritik (< 5)
-            UrunKaydet("KNT006", "Türk Kahvesi", 35.00m, 0);       // Tükendi
-            UrunKaydet("KNT007", "Sade Poğaça", 20.00m, 18);
-            UrunKaydet("KNT008", "Çikolatalı Gofret", 18.00m, 12);
+            UrunKaydet("Kaşarlı Tost", 45.00m, 20);
+            UrunKaydet("Karışık Tost", 55.00m, 4);      // Kritik (< 5)
+            UrunKaydet("Ayran (200ml)", 15.00m, 30);
+            UrunKaydet("Su (500ml)", 10.00m, 50);
+            UrunKaydet("Çay", 12.50m, 3);                // Kritik (< 5)
+            UrunKaydet("Türk Kahvesi", 35.00m, 0);       // Tükendi
+            UrunKaydet("Sade Poğaça", 20.00m, 18);
+            UrunKaydet("Çikolatalı Gofret", 18.00m, 12);
         }
 
-        static void UrunKaydet(string kod, string ad, decimal fiyat, int stok)
+        static void UrunKaydet(string ad, decimal fiyat, int stok)
         {
-            urunKodlari[urunSayisi] = kod;
+            urunKodlari[urunSayisi] = YeniUrunKoduOlustur();
             urunAdlari[urunSayisi] = ad;
             urunFiyatlari[urunSayisi] = fiyat;
             urunStoklari[urunSayisi] = stok;
             urunSayisi++;
+        }
+
+        static string YeniUrunKoduOlustur()
+        {
+            for (int aday = 100001; aday <= 999999; aday++)
+            {
+                string kod = aday.ToString("D6", CultureInfo.InvariantCulture);
+                if (UrunIndeksBul(kod) == -1)
+                {
+                    return kod;
+                }
+            }
+
+            throw new InvalidOperationException("Kullanılabilir 6 haneli ürün kodu kalmadı.");
         }
 
         static void MenuGoster()
