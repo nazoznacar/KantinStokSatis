@@ -1,73 +1,81 @@
-# Kantin Stok ve Satış Takip Sistemi - Algoritma ve Akış Diyagramı
-
-> Metin tabanlı akış gösterimi. Mermaid veya özel bir görüntüleyici gerektirmez.
+# Kantin Stok ve Satış Takip Sistemi
 
 ## Genel Uygulama Akışı
 
-```text
-[1 BASLA] -> [2 Varsayilan urunleri yukle] -> [3 Ana menuyu goster]
-                                                       |
-                                                       v
-                                            [4 Secimi kontrol et]
-                                               |             |
-                                    Gecersiz  |             | Gecerli
-                                    +----------+             v
-                                    |              [5 Menu secimini yonlendir]
-                                    |                |   |   |   |   |   |   |
-                                    |                |   |   |   |   |   |   +-- 0
-                                    |                |   |   |   |   |   |       v
-                                    |                |   |   |   |   |   |  [12 Uygulamayi kapat]
-                                    |                |   |   |   |   |   |
-                                    |                |   |   |   |   |   +-- 6 --> [11 Finansal rapor]
-                                    |                |   |   |   |   +------ 5 --> [10 Satis gecmisi]
-                                    |                |   |   |   +---------- 4 --> [9 Kritik stok raporu]
-                                    |                |   |   +-------------- 3 --> [8 Sepet satisi]
-                                    |                |   +------------------ 2 --> [7 Urun ara]
-                                    |                +---------------------- 1 --> [6 Urunleri listele]
-                                    |                                             |
-                                    +----> [3 Ana menuyu goster] <----------------+
-                                                                                 |
-                                                        [Secilen islemi yap] <---+
-                                                               |
-                                                               v
-                                                     [Enter tusuna bas]
-                                                               |
-                                                               +----> [3 Ana menuyu goster]
+```mermaid
+flowchart TD
+    A([Başla]) --> B[Varsayılan ürünleri yükle]
+    B --> C[Ana menüyü göster]
+    C --> D{Seçim 0-6 arasında mı?}
+    D -- Hayır --> C
+    D -- Evet --> E{Menü seçimi}
+
+    E -- "0: Çıkış" --> F([Uygulamayı kapat])
+    E -- "1: Ürünleri listele" --> G[Ürün listesini göster]
+    E -- "2: Ürün ara" --> H[Kod veya ada göre ara]
+    E -- "3: Sepet satışı" --> I[Sepet satışı akışı]
+    E -- "4: Kritik stok raporu" --> J[Kritik stok raporunu göster]
+    E -- "5: Satış geçmişi" --> K[Satış geçmişini ve ciroyu göster]
+    E -- "6: Finansal rapor" --> L[Envanter ve ciro raporunu göster]
+
+    G --> M[Ana menüye dönmek için Enter]
+    H --> M
+    I --> M
+    J --> M
+    K --> M
+    L --> M
+    M --> C
 ```
 
 ## Sepet Satışı Akışı
 
-```text
-[1 Basla] -> [2 Satis kapasitesi dolu mu?]
-[2] -- Evet --> [3 Satis yapilamaz] -> [BITIR]
-[2] -- Hayir --> [4 Urunleri listele ve kod al]
-[4] -> [5 Girilen kod 0 mi?]
-[5] -- Hayir --> [6 Urun kodu bulundu mu?]
-[6] -- Hayir --> [9 Hatayi goster] -> [4]
-[6] -- Evet --> [7 Urunun stogu var mi?]
-[7] -- Hayir --> [9 Hatayi goster] -> [4]
-[7] -- Evet --> [10 Alinabilir adedi hesapla]
-[10] -> [11 Adedi sepete ekle] -> [12 Baska urun eklensin mi?]
-[12] -- Evet --> [4]
-[12] -- Hayir --> [5]
-[5] -- Evet --> [8 Sepet bos mu?]
-[8] -- Evet --> [13 Satisi iptal et] -> [BITIR]
-[8] -- Hayir --> [14 Ara toplami hesapla] -> [15 Ara toplam >= 100 TL mi?]
-[15] -- Evet --> [16 %10 indirim uygula] -> [17 Indirimli tutara %10 KDV ekle]
-[15] -- Hayir --> [17]
-[17] -> [18 Odeme yontemini sec]
-[18] -- 0: Iptal --> [13]
-[18] -- 1-3: Odeme yontemi --> [19 Satis onaylandi mi?]
-[19] -- Hayir --> [13]
-[19] -- Evet --> [20 Stoklari dus] -> [21 Fis ve satis kaydini olustur]
-[21] -> [22 Satilan urunun stogu 5'in altinda mi?]
-[22] -- Evet --> [23 Kritik stok uyarisi] -> [BITIR]
-[22] -- Hayir --> [BITIR]
+```mermaid
+flowchart TD
+    A([Satış başlar]) --> B{Satış kayıt kapasitesi dolu mu?}
+    B -- Evet --> C[Satış yapılamaz]
+    C --> Z([Bitiş])
+    B -- Hayır --> D[Ürünleri listele ve ürün kodunu al]
+
+    D --> E{Kod 0 mı?}
+    E -- Evet --> F{Sepet boş mu?}
+    F -- Evet --> G[Satışı iptal et]
+    G --> Z
+    F -- Hayır --> H[Ara toplamı hesapla]
+
+    E -- Hayır --> I{Ürün kodu bulundu mu?}
+    I -- Hayır --> J[Ürün bulunamadı mesajı]
+    J --> D
+    I -- Evet --> K{Ürünün stoğu var mı?}
+    K -- Hayır --> L[Stokta yok mesajı]
+    L --> D
+    K -- Evet --> M[Sepetteki miktarı dikkate alarak alınabilir adedi hesapla]
+    M --> N[Adedi al ve ürünü sepete ekle]
+    N --> O{Başka ürün eklensin mi?}
+    O -- Evet --> D
+    O -- Hayır --> F
+
+    H --> P{Ara toplam 100 TL veya üzeri mi?}
+    P -- Evet --> Q["%10 indirim uygula"]
+    P -- Hayır --> R[İndirim uygulama]
+    Q --> S["İndirimli tutara %10 KDV ekle"]
+    R --> S
+
+    S --> T{Ödeme yöntemi}
+    T -- "0: İptal" --> G
+    T -- "1: Nakit" --> U{Satış onaylandı mı?}
+    T -- "2: Kart" --> U
+    T -- "3: Kantin kartı" --> U
+    U -- Hayır --> G
+    U -- Evet --> V[Sepetteki ürünlerin stoklarını düş]
+    V --> W[Fiş ve satış kaydını oluştur]
+    W --> X{Satılan ürünlerden birinin stoğu 5'in altında mı?}
+    X -- Evet --> Y[Kritik stok uyarısı göster]
+    Y --> Z
+    X -- Hayır --> Z
 ```
 
 ## Raporlama Akışları
 
-- **Ürün arama:** Kod veya ürün adından aranan metinle eşleşen ürünler listelenir.
-- **Kritik stok raporu:** Ürünler taranır; stoğu 5 adetten az olanlar listelenir.
-- **Satış geçmişi:** Satış kayıtları gösterilir ve toplam ciro özyinelemeli olarak hesaplanır.
-- **Finansal rapor:** Toplam stok, tükenen ve kritik stoktaki ürün sayıları hesaplanır. Envanter değeri ve toplam ciro özyinelemeli olarak hesaplanır.
+- **Kritik stok raporu:** Stoğu 5 adetten az olan ürünleri listeler.
+- **Satış geçmişi:** Satış kayıtlarını gösterir ve toplam ciroyu özyinelemeli olarak hesaplar.
+- **Finansal rapor:** Toplam stok, tükenen ve kritik stoktaki ürün sayılarını; envanter değerini ve toplam ciroyu hesaplar.
